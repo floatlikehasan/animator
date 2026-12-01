@@ -1,0 +1,454 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+/* The right column: the animation area above its controls bar. */
+.anim-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Why the latest code failed to parse or evaluate, overlaid along the bottom of
+   the animation area so the last working drawing stays visible above it. */
+.error {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  margin: 0;
+  padding: 10px 14px;
+  max-height: 40%;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ffd6d6;
+  background: rgba(90, 20, 28, 0.92);
+  border: 1px solid #c2414f;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+/* ── Animation controls (below the canvas) ──────────────────────────────── */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 10px 16px;
+  background: #1a1a3e;
+  border-top: 1px solid #3a3a5e;
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.control-label {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+}
+.control input[type="range"] {
+  flex: 1;
+  min-width: 80px;
+  accent-color: #8ecbff;
+}
+/* Fixed width, so the slider doesn't shift as the number's length changes. */
+.control-value {
+  width: 4.5ch;
+  text-align: right;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: #89ddff;
+}
+
+/* The drawing library: a drop-down menu of drawings and the new-drawing button. */
+.library { flex: 1 1 100%; }
+.drawing-select {
+  min-width: 0;
+  max-width: 240px;
+  padding: 4px 6px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+}
+.drawing-select:focus { outline: 1px solid #6a6aaa; }
+.notice {
+  color: #ffb86b;
+  font-size: 12px;
+}
+
+/* ── CourtFX (below the animation controls) ─────────────────────────────── */
+
+/* A broadcast-overlay strip: dark hardwood tones, a thin court-line accent
+   along the top, and small caps labels. --fx is the current effect colour. */
+.courtfx {
+  --fx: #8ecbff;
+  --court: #e0803a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px 12px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 46px, transparent 46px 92px),
+    linear-gradient(180deg, #1d1726 0%, #15111c 100%);
+  border-top: 1px solid #3a3a5e;
+  font-family: system-ui, sans-serif;
+}
+/* The court line: the effect colour fading into the court orange. */
+.courtfx::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--fx), var(--court) 60%, transparent);
+  opacity: 0.85;
+}
+
+.fx-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* A small basketball drawn in CSS: an orange ball with its seams. */
+.fx-ball {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 46%, #2a1408 46% 54%, transparent 54%),
+    linear-gradient(0deg, transparent 46%, #2a1408 46% 54%, transparent 54%),
+    radial-gradient(circle at 35% 35%, #f6a25a, #c95f1c 70%);
+  box-shadow: 0 0 0 1px #2a1408 inset;
+}
+.fx-title {
+  color: #f3e6c8;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+.fx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid #3c3350;
+  border-radius: 999px;
+  color: #c9bba0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fx);
+  box-shadow: 0 0 6px var(--fx);
+}
+.fx-reset { margin-left: auto; font-size: 12px; }
+
+/* Presets: four jersey-like chips, each with a stripe of its colour. */
+.fx-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.fx-preset {
+  --preset: #8ecbff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 10px 5px 12px;
+  background: #221c2e;
+  color: #e8d8b0;
+  border: 1px solid #3c3350;
+  border-left: 3px solid var(--preset);
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms, border-color 120ms, box-shadow 120ms;
+}
+.fx-preset:hover { background: #2c2440; }
+.fx-preset.active {
+  border-color: var(--preset);
+  box-shadow: 0 0 0 1px var(--preset) inset, 0 0 10px -2px var(--preset);
+  background: #2a2238;
+}
+.fx-preset-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.fx-preset-tag {
+  color: var(--preset);
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* The individual effect controls. */
+.fx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+.fx-controls > * { flex: 1 1 170px; min-width: 0; }
+.fx-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.fx-color, .fx-toggle { flex: 0 1 auto; }
+.fx-label {
+  color: #a99c84;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fx-value {
+  min-width: 4.5ch;
+  text-align: right;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: var(--fx);
+}
+.fx-control input[type="range"] {
+  flex: 1;
+  min-width: 70px;
+  accent-color: var(--fx);
+}
+.fx-control input[type="color"] {
+  width: 30px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.fx-control input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.fx-control input[type="color"]::-webkit-color-swatch { border: none; border-radius: 2px; }
+
+/* The trail switch: a checkbox drawn as a small sliding toggle. */
+.fx-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: #2a2438;
+  border: 1px solid #4a4060;
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+.fx-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #8a7f98;
+  transition: transform 120ms, background 120ms;
+}
+.fx-switch:checked { background: color-mix(in srgb, var(--fx) 30%, #2a2438); border-color: var(--fx); }
+.fx-switch:checked::after { transform: translateX(14px); background: var(--fx); box-shadow: 0 0 6px var(--fx); }
+.fx-switch:focus-visible { outline: 1px solid var(--fx); outline-offset: 2px; }
+
+/* A setting that does nothing right now (trail length with the trail off). */
+.fx-dim { opacity: 0.45; }
+
+@media (max-width: 900px) {
+  .fx-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
